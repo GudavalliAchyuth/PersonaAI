@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PersonaAI — Your AI-Powered Digital Twin</title>
+    <meta name="description" content="Build an AI version of yourself that understands your profile, explains your projects, and represents you intelligently with psychological confidence and professional authority.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- PDF.js and Mammoth.js for in-browser PDF/DOCX Parsing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <script>
+        if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+    </script>
+    
+    <!-- Application Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Background Canvas and Decorative Geometry Lines -->
+    <canvas id="bg-canvas"></canvas>
+    <div class="slide-lines-overlay"></div>
+
+    <!-- Application Top Header -->
+    <header class="app-header">
+        <div class="brand-container">
+            <div class="brand-logo-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z" />
+                    <path d="M12 6a4 4 0 0 0-4 4c0 2 2 3.5 4 6 2-2.5 4-4 4-6a4 4 0 0 0-4-4z" />
+                </svg>
+            </div>
+            <div>
+                <h1 class="brand-title">PersonaAI</h1>
+                <div class="brand-subtitle">AI Engineering Workshop • Digital Twin</div>
+            </div>
+        </div>
+
+        <div class="header-controls">
+            <!-- Persona Tone Selector Dropdown -->
+            <div style="display: flex; align-items: center; gap: 0.4rem;">
+                <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Tone:</span>
+                <select class="form-control" id="header-tone-selector" style="padding: 0.35rem 0.8rem; font-size: 0.82rem; width: 170px;">
+                    <option value="executive">Executive & Confident</option>
+                    <option value="technical">Technical Deep-Dive</option>
+                    <option value="consultative">Consultative & EQ Focus</option>
+                    <option value="visionary">Passionate Innovator</option>
+                </select>
+            </div>
+
+            <!-- Active Loaded Profile Badge -->
+            <div class="active-profile-chip" id="active-profile-badge">
+                <div class="profile-avatar-mini" id="mini-avatar-text">G</div>
+                <span id="mini-profile-name">Gudavalli Achyuth</span>
+            </div>
+
+            <!-- API Key Setup Button -->
+            <button class="btn btn-secondary" id="open-settings-btn" title="Configure Gemini API Key">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+                <span>API Settings</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Expanded Navigation Bar -->
+    <div class="nav-strip-container">
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-tab="tab-home">
+                <span class="nav-tab-icon">
+                    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+                </span>
+                <span>Home</span>
+            </button>
+
+            <button class="nav-tab" data-tab="tab-upload">
+                <span class="nav-tab-icon">
+                    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                </span>
+                <span>Profile Studio</span>
+            </button>
+
+            <button class="nav-tab" data-tab="tab-chat">
+                <span class="nav-tab-icon">
+                    <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                </span>
+                <span>PersonaAI Chat</span>
+            </button>
+
+            <button class="nav-tab" data-tab="tab-explainer">
+                <span class="nav-tab-icon">
+                    <svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                </span>
+                <span>Project Explainer</span>
+            </button>
+
+            <button class="nav-tab" data-tab="tab-interview">
+                <span class="nav-tab-icon">
+                    <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                </span>
+                <span>Interview Simulator</span>
+            </button>
+
+
+            <button class="nav-tab" data-tab="tab-linkedin">
+                <span class="nav-tab-icon">
+                    <svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
+                </span>
+                <span>Elevator & LinkedIn</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="main-content">
+
+        <!-- ===================================================================
+             MODULE 1: HOME / SHOWCASE
+             =================================================================== -->
+        <section id="tab-home" class="tab-pane active">
+            <div class="glass-panel hero-banner glow-border">
+                <div class="hero-content">
+                    <div class="section-tag">AI ENGINEERING WORKSHOP</div>
+                    <h1>PersonaAI</h1>
+                    <h2>Your AI-Powered Digital Twin</h2>
+                    <p class="hero-description">
+                        Build an AI version of yourself that understands your profile, projects, and certifications. Confidently answers interviews in first person with executive presence and zero limitations.
+                    </p>
+
+                    <div class="presenters-box">
+                        <div style="font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">System Persona</div>
+                        <div class="presenter-badge">
+                            <div class="presenter-avatar">⚡</div>
+                            <span>Intelligent AI Twin</span>
+                        </div>
+                        <div class="presenter-badge">
+                            <div class="presenter-avatar">🛡️</div>
+                            <span>Grounded RAG Pipeline</span>
+                        </div>
+                    </div>
+
+                    <div class="tags-cloud">
+                        <span class="tag-pill">Generative AI</span>
+                        <span class="tag-pill">Prompt Engineering</span>
+                        <span class="tag-pill">LLMs</span>
+                        <span class="tag-pill">Intro to RAG</span>
+                        <span class="tag-pill">Guardrails</span>
+                        <span class="tag-pill">GitHub</span>
+                    </div>
+                </div>
+
+                <div class="hero-avatar-wrapper">
+                    <div class="twin-graphic-circle">
+                        <svg class="twin-graphic-svg" viewBox="0 0 200 200">
+                            <defs>
+                                <linearGradient id="grad-twin" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#00f2fe" />
+                                    <stop offset="100%" stop-color="#9d4edd" />
+                                </linearGradient>
+                            </defs>
+                            <path d="M 50 100 C 20 60, 20 140, 50 100 C 80 60, 120 60, 150 100 C 180 140, 180 60, 150 100 C 120 140, 80 140, 50 100 Z" fill="none" stroke="url(#grad-twin)" stroke-width="4" />
+                            <circle cx="100" cy="70" r="16" fill="none" stroke="#00f2fe" stroke-width="3" />
+                            <path d="M 80 115 Q 100 95 120 115" fill="none" stroke="#9d4edd" stroke-width="3" />
+                            <circle cx="50" cy="100" r="6" fill="#00f2fe" />
+                            <circle cx="150" cy="100" r="6" fill="#9d4edd" />
+                            <circle cx="100" cy="40" r="4" fill="#00f2fe" />
+                            <line x1="100" y1="44" x2="100" y2="54" stroke="#00f2fe" stroke-width="2" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="features-grid">
+                <div class="glass-panel feature-card">
+                    <div class="feature-card-icon">
+                        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    </div>
+                    <h3 style="font-family: var(--font-heading); font-size: 1.3rem; margin-bottom: 0.6rem;">Grounded Mini-RAG</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.95rem;">
+                        No hallucinations. Extracts knowledge chunks directly from your uploaded resumes, certificates, and project reports to answer accurately.
+                    </p>
+                </div>
+
+                <div class="glass-panel feature-card">
+                    <div class="feature-card-icon">
+                        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                    </div>
+                    <h3 style="font-family: var(--font-heading); font-size: 1.3rem; margin-bottom: 0.6rem;">First-Person Digital Twin</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.95rem;">
+                        Responds naturally as "I", "my projects", and "my skills", transforming static credentials into an interactive candidate representative.
+                    </p>
+                </div>
+
+                <div class="glass-panel feature-card">
+                    <div class="feature-card-icon">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4l3 3"></path></svg>
+                    </div>
+                    <h3 style="font-family: var(--font-heading); font-size: 1.3rem; margin-bottom: 0.6rem;">Psychological Performance Matrix</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.95rem;">
+                        Evaluates candidate confidence, persuasiveness, EQ tone, executive presence, and salary negotiation leverage.
+                    </p>
+                </div>
+            </div>
+
+            <div class="glass-panel" style="text-align: center; padding: 2.5rem;">
+                <div class="section-tag">UNDER THE HOOD</div>
+                <h2 style="font-family: var(--font-heading); font-size: 2rem; margin-bottom: 1rem;">System Architecture & Data Flow</h2>
+                <p style="color: var(--text-secondary); max-width: 700px; margin: 0 auto 1.5rem auto;">
+                    Explore how documents pass through PDF/DOCX processing, prompt engineering, Gemini LLM layers, and safety guardrails (Matching Slide 4 System Architecture).
+                </p>
+                <button class="btn btn-purple" id="view-arch-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+                    <span>View System Architecture Diagram</span>
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ===================================================================
+             MODULE 2: UPLOAD & PROFILE STUDIO
+             =================================================================== -->
+        <section id="tab-upload" class="tab-pane">
+            <div class="section-tag">DOCUMENT PROCESSING & RAG STORE</div>
+            <h2 class="section-title">Profile Studio & Document Inspector</h2>
+            <p class="section-subtitle">PersonaAI ingests your PDF/DOCX files, plain text, or custom profile inputs to build your grounded Digital Twin knowledge base.</p>
+
+            <div class="upload-container">
+                <div>
+                    <!-- Dropzone -->
+                    <div class="dropzone-box" id="dropzone">
+                        <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <h3 style="font-family: var(--font-heading); font-size: 1.2rem; margin-bottom: 0.5rem;">Drag & Drop Resume (PDF / DOCX / TXT)</h3>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.2rem;">or click to browse files on your computer</p>
+                        <input type="file" id="file-input" accept=".pdf,.docx,.txt,.json,.md" style="display: none;">
+                        <button class="btn btn-primary" onclick="document.getElementById('file-input').click()">Browse Files</button>
+                    </div>
+
+                    <!-- Paste Text Box -->
+                    <div style="margin-top: 1.5rem;" class="glass-panel">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem;">
+                            <h4 style="font-family: var(--font-heading); color: var(--color-cyan);">Or Paste Plain Text Resume / Profile</h4>
+                            <span style="font-size: 0.75rem; color: var(--color-cyan); font-weight: 600;">✨ Recommended for 100% Accuracy</span>
+                        </div>
+                        <textarea class="form-control" id="paste-text-input" placeholder="Paste resume text, project summaries, skills, or certifications here..." rows="4"></textarea>
+                        <button class="btn btn-secondary" id="parse-pasted-btn" style="margin-top: 0.8rem; width: 100%;">
+                            <span>Parse Pasted Text</span>
+                        </button>
+                    </div>
+
+                    <!-- Raw Text Inspector & Live Editor -->
+                    <div style="margin-top: 1.5rem;" class="glass-panel">
+                        <h4 style="font-family: var(--font-heading); margin-bottom: 0.5rem; color: var(--color-cyan);">Extracted Raw Text Inspector & Live Editor</h4>
+                        <p style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 0.8rem;">View or clean up the exact text extracted from your PDF/DOCX file below:</p>
+                        <textarea class="form-control" id="raw-extracted-text-editor" rows="5" placeholder="Raw extracted document text will appear here after upload..."></textarea>
+                        <button class="btn btn-outline-cyan" id="reindex-raw-text-btn" style="margin-top: 0.8rem; width: 100%;">
+                            <span>🔄 Re-Index RAG Memory from Extracted Text</span>
+                        </button>
+                    </div>
+
+                    <!-- Manual Quick Form Editor -->
+                    <div style="margin-top: 1.5rem;" class="glass-panel">
+                        <h4 style="font-family: var(--font-heading); margin-bottom: 0.8rem; color: var(--color-cyan);">Quick Manual Profile Editor</h4>
+                        <div class="form-group">
+                            <label>Candidate Name</label>
+                            <input type="text" class="form-control" id="edit-profile-name" placeholder="e.g. Gudavalli Achyuth">
+                        </div>
+                        <div class="form-group">
+                            <label>Professional Title</label>
+                            <input type="text" class="form-control" id="edit-profile-title" placeholder="e.g. Computer Science & AI Engineer">
+                        </div>
+                        <div class="form-group">
+                            <label>Bio Summary</label>
+                            <textarea class="form-control" id="edit-profile-bio" rows="2" placeholder="Brief background summary..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Top Skills (comma separated)</label>
+                            <input type="text" class="form-control" id="edit-profile-skills" placeholder="Python, React.js, FastAPI, Deep Learning, OpenCV">
+                        </div>
+                        <div class="form-group">
+                            <label>Primary Project Name</label>
+                            <input type="text" class="form-control" id="edit-profile-proj-name" placeholder="e.g. EDU Visualizer">
+                        </div>
+                        <div class="form-group">
+                            <label>Primary Project Description</label>
+                            <textarea class="form-control" id="edit-profile-proj-desc" rows="2" placeholder="Key details about your project..."></textarea>
+                        </div>
+                        <button class="btn btn-purple" id="save-manual-profile-btn" style="width: 100%;">
+                            <span>Save Manual Profile</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pre-loaded Sample Profile Selector & Summary -->
+                <div class="glass-panel">
+                    <div class="section-tag">ZERO-CONFIG TESTING</div>
+                    <h3 style="font-family: var(--font-heading); font-size: 1.3rem; margin-bottom: 0.5rem;">Select Pre-Loaded Sample Profile</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.2rem;">Test immediately without uploading files!</p>
+
+                    <div class="sample-profiles-list">
+                        <div class="sample-profile-card active" data-profile-id="ai_engineer">
+                            <div>
+                                <h4 style="font-family: var(--font-heading); color: #ffffff;">Gudavalli Achyuth</h4>
+                                <p style="font-size: 0.85rem; color: var(--text-secondary);">Computer Science & AI Specialist • EDU Visualizer & AgroInsight</p>
+                            </div>
+                            <span class="btn btn-outline-cyan" style="padding: 0.3rem 0.8rem; font-size: 0.8rem;">Active</span>
+                        </div>
+                    </div>
+
+                    <!-- Profile Inspection Summary -->
+                    <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-glass);">
+                        <h4 style="font-family: var(--font-heading); color: var(--color-cyan); margin-bottom: 0.5rem;">Parsed Profile Summary</h4>
+                        <div id="parsed-summary-content" style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5;">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ===================================================================
+             MODULE 3: PERSONAAI CHAT (First-Person Twin Interface)
+             =================================================================== -->
+        <section id="tab-chat" class="tab-pane">
+            <div class="chat-wrapper">
+                <div class="chat-sidebar">
+                    <div class="chat-twin-status">
+                        <div class="status-dot"></div>
+                        <div>
+                            <div style="font-family: var(--font-heading); font-weight: 700; font-size: 0.9rem;" id="chat-twin-name">AI Twin Active</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);" id="chat-guard-status">Guardrails: Active</div>
+                        </div>
+                    </div>
+
+                    <div class="preset-prompts-title">Preset Prompts (Slide 5)</div>
+                    <button class="preset-btn" data-prompt="Introduce yourself with executive confidence.">
+                        "Introduce yourself."
+                    </button>
+                    <button class="preset-btn" data-prompt="Explain my top project and technical architecture.">
+                        "Explain my top project."
+                    </button>
+                    <button class="preset-btn" data-prompt="What technologies do you know?">
+                        "What technologies do you know?"
+                    </button>
+                    <button class="preset-btn" data-prompt="Why should a top tech company hire you?">
+                        "Why should we hire you?"
+                    </button>
+                    <button class="preset-btn" data-prompt="What certifications and credentials do you have?">
+                        "What certifications do you have?"
+                    </button>
+
+                    <div style="margin-top: auto;">
+                        <button class="btn btn-secondary" id="clear-chat-btn" style="width: 100%; font-size: 0.85rem;">Clear Chat History</button>
+                    </div>
+                </div>
+
+                <div class="chat-main">
+                    <div class="chat-messages" id="chat-messages-container">
+                        <!-- Welcome message added programmatically -->
+                    </div>
+
+                    <div class="chat-input-bar">
+                        <input type="text" class="chat-input-field" id="chat-user-input" placeholder="Ask your AI Digital Twin anything about your profile..." autocomplete="off">
+                        <button class="btn btn-primary" id="chat-send-btn">
+                            <span>Send</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ===================================================================
+             MODULE 4: PROJECT EXPLAINER
+             =================================================================== -->
+        <section id="tab-explainer" class="tab-pane">
+            <div class="section-tag">DEEP DIVE GENERATOR</div>
+            <h2 class="section-title">Technical Project Explainer</h2>
+            <p class="section-subtitle">Generate complete, structured project explanations in first person tailored for tech lead and architect reviews.</p>
+
+            <div class="explainer-layout">
+                <div class="glass-panel">
+                    <div class="form-group">
+                        <label>Select Project to Explain</label>
+                        <select class="form-control" id="explainer-project-select">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Target Audience Tone</label>
+                        <select class="form-control" id="explainer-tone-select">
+                            <option value="technical">Senior Technical Architect (Deep Dive)</option>
+                            <option value="hr">HR Manager (High Level & Business Value)</option>
+                            <option value="peer">Peer Developer (Code & Architecture)</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-purple" id="generate-explainer-btn" style="width: 100%; margin-top: 1rem;">
+                        <span>Generate Technical Deep-Dive</span>
+                    </button>
+                </div>
+
+                <div class="result-card-output" id="explainer-output-box">
+                    <div style="color: var(--text-muted); text-align: center; margin-top: 5rem;">
+                        Select a project and click "Generate Technical Deep-Dive" to view the structured explanation.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ===================================================================
+             MODULE 5: INTERVIEW SIMULATOR
+             =================================================================== -->
+        <section id="tab-interview" class="tab-pane">
+            <div class="section-tag">REAL-TIME SIMULATION & PSYCHOLOGICAL SCORING</div>
+            <h2 class="section-title">Interactive Mock Interview Simulator</h2>
+            <p class="section-subtitle">Practice interview questions grounded in your profile. Evaluates STAR structure, Executive Presence, Confidence, and EQ Tone.</p>
+
+            <div class="glass-panel interview-stage">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <span class="tag-pill" id="interview-round-tag">Round 1: HR & Cultural Fit</span>
+                    </div>
+                    <button class="btn btn-secondary" id="next-interview-q-btn" style="padding: 0.4rem 0.9rem; font-size: 0.85rem;">Next Question ➔</button>
+                </div>
+
+                <div style="background: rgba(0, 242, 254, 0.06); border: 1px solid var(--border-neon-cyan); padding: 1.5rem; border-radius: var(--radius-md);">
+                    <div style="font-size: 0.8rem; color: var(--color-cyan); font-weight: 700; text-transform: uppercase; margin-bottom: 0.4rem;">AI Interviewer Asks:</div>
+                    <h3 id="interview-question-text" style="font-family: var(--font-heading); font-weight: 600; color: #ffffff;">"Tell me about a complex technical challenge you faced in your project and how you solved it."</h3>
+                </div>
+
+                <div class="form-group">
+                    <label>Your Response (Type your answer):</label>
+                    <textarea class="form-control" id="interview-user-answer" placeholder="Type your answer here using the STAR method (Situation, Task, Action, Result)..." rows="4"></textarea>
+                </div>
+
+                <button class="btn btn-primary" id="evaluate-answer-btn">
+                    <span>Evaluate Answer & Psychological Score</span>
+                </button>
+
+                <div id="interview-feedback-box" style="display: none; margin-top: 1rem;" class="glass-panel">
+                    <!-- Feedback populated dynamically -->
+                </div>
+            </div>
+        </section>
+
+
+
+        <!-- ===================================================================
+             MODULE 9: ELEVATOR PITCH & LINKEDIN PORTFOLIO
+             =================================================================== -->
+        <section id="tab-linkedin" class="tab-pane">
+            <div class="section-tag">EXECUTIVE BRANDING & ELEVATOR PITCH</div>
+            <h2 class="section-title">Elevator Pitch & LinkedIn Portfolio Generator</h2>
+            <p class="section-subtitle">Auto-generate 30-second elevator pitches, executive bios, LinkedIn headlines, and project spotlight posts.</p>
+
+            <div style="margin-bottom: 1.5rem;">
+                <button class="btn btn-primary" id="generate-linkedin-btn">
+                    <span>Generate Elevator Pitch & LinkedIn Portfolio</span>
+                </button>
+            </div>
+
+            <div id="linkedin-output-box" class="glass-panel">
+                <div style="color: var(--text-muted); text-align: center; padding: 3rem;">
+                    Click "Generate Elevator Pitch & LinkedIn Portfolio" to craft career-focused executive assets.
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+
+    <!-- Settings Modal (Gemini API Key Configuration) -->
+    <div class="modal-backdrop" id="settings-modal">
+        <div class="modal-box">
+            <h3 style="font-family: var(--font-heading); color: var(--color-cyan); margin-bottom: 0.8rem;">Gemini API Configuration</h3>
+            <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.2rem;">
+                Enter your Google AI Studio Gemini API Key for live Gemini 2.5 Flash responses. If left empty, PersonaAI will use its built-in intelligent Mini-RAG Digital Twin engine.<br><br>
+                <small style="color: var(--color-cyan);">💡 Get a free API key at <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color: var(--color-cyan);">aistudio.google.com</a></small>
+            </p>
+
+            <div class="form-group">
+                <label>Gemini API Key</label>
+                <input type="password" class="form-control" id="api-key-input" placeholder="AIzaSy...">
+            </div>
+
+            <div class="form-group">
+                <label>Guardrails Safety Filter</label>
+                <select class="form-control" id="modal-guardrails-select">
+                    <option value="on">Enabled (Recommended - Strict Relevance & Safety)</option>
+                    <option value="off">Disabled (Unrestricted Testing)</option>
+                </select>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 0.8rem; margin-top: 1.5rem;">
+                <button class="btn btn-secondary" id="close-settings-btn">Cancel</button>
+                <button class="btn btn-primary" id="save-settings-btn">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- System Architecture Diagram Modal -->
+    <div class="modal-backdrop" id="arch-modal">
+        <div class="modal-box" style="max-width: 850px;">
+            <h3 style="font-family: var(--font-heading); color: var(--color-cyan); margin-bottom: 0.8rem;">PersonaAI System Architecture</h3>
+            <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.2rem;">
+                8-Step Data Pipeline from Document Ingestion & Mini-RAG to Guardrail Filtering and First-Person Output.
+            </p>
+
+            <div class="arch-diagram-box">
+                <svg viewBox="0 0 750 320" width="100%" height="auto">
+                    <rect x="10" y="20" width="90" height="70" rx="8" fill="#1e293b" stroke="#00f2fe" stroke-width="2"/>
+                    <text x="55" y="50" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">1. USER</text>
+                    <text x="55" y="70" fill="#94a3b8" font-size="9" text-anchor="middle">Interacts with UI</text>
+
+                    <line x1="100" y1="55" x2="130" y2="55" stroke="#00f2fe" stroke-width="2"/>
+
+                    <rect x="135" y="20" width="110" height="70" rx="8" fill="#1e293b" stroke="#00f2fe" stroke-width="2"/>
+                    <text x="190" y="45" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">2. UPLOAD DOCS</text>
+                    <text x="190" y="65" fill="#94a3b8" font-size="9" text-anchor="middle">Resume, DOCX, PDF</text>
+
+                    <line x1="245" y1="55" x2="275" y2="55" stroke="#00f2fe" stroke-width="2"/>
+
+                    <rect x="280" y="20" width="110" height="70" rx="8" fill="#1e293b" stroke="#00f2fe" stroke-width="2"/>
+                    <text x="335" y="45" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">3. DOC PARSER</text>
+                    <text x="335" y="65" fill="#94a3b8" font-size="9" text-anchor="middle">Chunking & Text Ext</text>
+
+                    <line x1="390" y1="55" x2="420" y2="55" stroke="#00f2fe" stroke-width="2"/>
+
+                    <rect x="425" y="20" width="110" height="70" rx="8" fill="#1e293b" stroke="#9d4edd" stroke-width="2"/>
+                    <text x="480" y="45" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">4. PROMPT ENG</text>
+                    <text x="480" y="65" fill="#94a3b8" font-size="9" text-anchor="middle">First Person Persona</text>
+
+                    <line x1="535" y1="55" x2="565" y2="55" stroke="#9d4edd" stroke-width="2"/>
+
+                    <rect x="570" y="20" width="100" height="70" rx="8" fill="#1e293b" stroke="#9d4edd" stroke-width="2"/>
+                    <text x="620" y="45" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">5. LLM</text>
+                    <text x="620" y="65" fill="#94a3b8" font-size="9" text-anchor="middle">Gemini 2.5 Flash</text>
+
+                    <rect x="280" y="140" width="110" height="70" rx="8" fill="#0f172a" stroke="#00f2fe" stroke-dasharray="4"/>
+                    <text x="335" y="165" fill="#00f2fe" font-size="10" font-weight="bold" text-anchor="middle">KNOWLEDGE SOURCE</text>
+                    <text x="335" y="185" fill="#94a3b8" font-size="9" text-anchor="middle">Grounded Mini-RAG</text>
+                    <line x1="335" y1="90" x2="335" y2="140" stroke="#00f2fe" stroke-width="2"/>
+
+                    <rect x="570" y="140" width="100" height="70" rx="8" fill="#0f172a" stroke="#f72585" stroke-width="2"/>
+                    <text x="620" y="165" fill="#f72585" font-size="10" font-weight="bold" text-anchor="middle">6. GUARDRAILS</text>
+                    <text x="620" y="185" fill="#94a3b8" font-size="9" text-anchor="middle">Safety & Relevancy</text>
+                    <line x1="620" y1="90" x2="620" y2="140" stroke="#f72585" stroke-width="2"/>
+
+                    <rect x="250" y="240" width="250" height="60" rx="8" fill="#1e293b" stroke="#00f2fe" stroke-width="2"/>
+                    <text x="375" y="265" fill="#00f2fe" font-size="11" font-weight="bold" text-anchor="middle">7. OUTPUT DELIVERY</text>
+                    <text x="375" y="285" fill="#ffffff" font-size="10" text-anchor="middle">Chat • Explainer • Interview Simulator • LinkedIn</text>
+                    <line x1="620" y1="210" x2="620" y2="270" stroke="#00f2fe" stroke-width="2"/>
+                    <line x1="620" y1="270" x2="500" y2="270" stroke="#00f2fe" stroke-width="2"/>
+                </svg>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; margin-top: 1.5rem;">
+                <button class="btn btn-secondary" id="close-arch-btn">Close Viewer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Application Logic Modules -->
+    <script src="parser.js"></script>
+    <script src="ai-engine.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

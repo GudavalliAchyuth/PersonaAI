@@ -1,0 +1,19 @@
+{
+  "name": "persona-ai",
+  "version": "1.0.0",
+  "description": "PersonaAI - Your AI-Powered Digital Twin",
+  "main": "app.js",
+  "scripts": {
+    "start": "npx -y serve . -p 3000",
+    "dev": "npx -y serve . -p 3000"
+  },
+  "keywords": [
+    "persona-ai",
+    "digital-twin",
+    "rag",
+    "interview-simulator",
+    "resume-parser"
+  ],
+  "author": "AI Engineering Workshop",
+  "license": "MIT"
+}
