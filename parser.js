@@ -278,11 +278,13 @@ window.PersonaParser = {
         lines.forEach(line => {
             const lineLower = line.toLowerCase();
             let matchedKey = null;
+            let matchedKeyword = '';
 
             for (const sec of sectionKeywords) {
                 for (const k of sec.kw) {
                     if (lineLower === k || lineLower.startsWith(k + ':') || lineLower.startsWith(k + ' -')) {
                         matchedKey = sec.key;
+                        matchedKeyword = k;
                         break;
                     }
                 }
@@ -292,6 +294,8 @@ window.PersonaParser = {
             if (matchedKey) {
                 currentSection = matchedKey;
                 if (!sections[currentSection]) sections[currentSection] = '';
+                const inlineContent = line.slice(matchedKeyword.length).replace(/^\s*[:-]\s*/, '');
+                if (inlineContent) sections[currentSection] += inlineContent + '\n';
             } else {
                 sections[currentSection] += line + '\n';
             }
